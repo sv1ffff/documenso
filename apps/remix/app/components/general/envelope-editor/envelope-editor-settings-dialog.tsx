@@ -18,7 +18,7 @@ import {
 import { extractDocumentAuthMethods } from '@documenso/lib/utils/document-auth';
 import { isHttpUrl } from '@documenso/lib/utils/is-http-url';
 import { canAccessTeamDocument, DocumentSignatureType, extractTeamSignatureSettings } from '@documenso/lib/utils/teams';
-import { zEmail } from '@documenso/lib/utils/zod';
+import { zEmailReplyTo } from '@documenso/lib/utils/zod';
 import { trpc } from '@documenso/trpc/react';
 import { DocumentEmailCheckboxes } from '@documenso/ui/components/document/document-email-checkboxes';
 import {
@@ -113,7 +113,7 @@ export const ZAddSettingsFormSchema = z.object({
       .optional()
       .default('en'),
     emailId: z.string().nullable(),
-    emailReplyTo: z.preprocess((val) => (val === '' ? undefined : val), zEmail().optional()),
+    emailReplyTo: zEmailReplyTo(),
     emailSettings: ZDocumentEmailSettingsSchema,
     signatureTypes: z.array(z.nativeEnum(DocumentSignatureType)).min(1, {
       message: msg`At least one signature type must be enabled`.id,
@@ -862,7 +862,7 @@ export const EnvelopeEditorSettingsDialog = ({ trigger, ...props }: EnvelopeEdit
                               </FormLabel>
 
                               <FormControl>
-                                <Input {...field} disabled={!isEmailDistribution} />
+                                <Input {...field} value={field.value ?? ''} disabled={!isEmailDistribution} />
                               </FormControl>
 
                               <FormMessage />

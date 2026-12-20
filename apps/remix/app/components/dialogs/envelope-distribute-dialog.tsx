@@ -7,7 +7,7 @@ import { extractDocumentAuthMethods } from '@documenso/lib/utils/document-auth';
 import { getContentsMissingImages, resolveEnvelopeContentLimits } from '@documenso/lib/utils/envelope-content';
 import { hasOverlappingFields } from '@documenso/lib/utils/fields-overlap';
 import { getRecipientsWithMissingFields } from '@documenso/lib/utils/recipients';
-import { zEmail } from '@documenso/lib/utils/zod';
+import { zEmailReplyTo } from '@documenso/lib/utils/zod';
 import { trpc, trpc as trpcReact } from '@documenso/trpc/react';
 import { DocumentSendEmailMessageHelper } from '@documenso/ui/components/document/document-send-email-message-helper';
 import { cn } from '@documenso/ui/lib/utils';
@@ -52,7 +52,7 @@ export type EnvelopeDistributeDialogProps = {
 export const ZEnvelopeDistributeFormSchema = z.object({
   meta: z.object({
     emailId: z.string().nullable(),
-    emailReplyTo: z.preprocess((val) => (val === '' ? undefined : val), zEmail().optional()),
+    emailReplyTo: zEmailReplyTo(),
     subject: z.string(),
     message: z.string(),
     distributionMethod: z.nativeEnum(DocumentDistributionMethod).optional().default(DocumentDistributionMethod.EMAIL),
@@ -414,7 +414,7 @@ export const EnvelopeDistributeDialog = ({
                                   </FormLabel>
 
                                   <FormControl>
-                                    <Input {...field} maxLength={254} />
+                                    <Input {...field} value={field.value ?? ''} maxLength={254} />
                                   </FormControl>
 
                                   <FormMessage />

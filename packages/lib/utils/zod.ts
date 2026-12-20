@@ -36,3 +36,19 @@ export const zEmail = (options?: string | { message?: string }) => {
 
   return z.string().regex(EMAIL_REGEX, { message });
 };
+
+/**
+ * Creates a Zod schema for an optional Reply To email field.
+ *
+ * An empty string means the field was cleared, so it parses to `null` and the
+ * stored value is removed. `undefined` means the field was left untouched and
+ * is omitted from the request, so the stored value is kept.
+ *
+ * @example
+ * ```ts
+ * zEmailReplyTo()
+ * zEmailReplyTo('Email is invalid')
+ * ```
+ */
+export const zEmailReplyTo = (options?: string | { message?: string }) =>
+  z.preprocess((value) => (value === '' ? null : value), zEmail(options).nullish());
