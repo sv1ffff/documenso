@@ -84,7 +84,11 @@ const handleV1Loader = async ({ params, request }: Route.LoaderArgs) => {
 
   const isRecipientsTurn = await getIsRecipientsTurnToSign({ token });
 
-  if (!isRecipientsTurn) {
+  const isEnvelopeClosed =
+    !!document.deletedAt || document.status === DocumentStatus.REJECTED || document.status === DocumentStatus.CANCELLED;
+
+  // A closed envelope has no turn to wait for, the page already renders the rejected or cancelled state.
+  if (!isRecipientsTurn && !isEnvelopeClosed) {
     throw redirect(`/sign/${token}/waiting`);
   }
 
@@ -444,7 +448,11 @@ const SigningPageV1 = ({ data }: { data: Awaited<ReturnType<typeof handleV1Loade
     recipientWithFields,
   } = data;
 
-  if (document.deletedAt || document.status === DocumentStatus.REJECTED) {
+  if (
+    document.deletedAt ||
+    document.status === DocumentStatus.REJECTED ||
+    document.status === DocumentStatus.CANCELLED
+  ) {
     return (
       <div className="-mx-4 flex max-w-[100vw] flex-col items-center overflow-x-hidden px-4 pt-16 md:-mx-8 md:px-8 lg:pt-16 xl:pt-24">
         <SigningCard3D
@@ -544,7 +552,11 @@ const SigningPageV2 = ({ data }: { data: Awaited<ReturnType<typeof handleV2Loade
 
   const { envelope, recipientSignature, recipient } = data.envelopeForSigning;
 
-  if (envelope.deletedAt || envelope.status === DocumentStatus.REJECTED) {
+  if (
+    envelope.deletedAt ||
+    envelope.status === DocumentStatus.REJECTED ||
+    envelope.status === DocumentStatus.CANCELLED
+  ) {
     return (
       <div className="-mx-4 flex max-w-[100vw] flex-col items-center overflow-x-hidden px-4 pt-16 md:-mx-8 md:px-8 lg:pt-16 xl:pt-24">
         <SigningCard3D
